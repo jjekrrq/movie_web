@@ -19,6 +19,7 @@ function movieCard(m) {
         <span class="tag">${escapeHtml(m.genre)}</span>
         <div class="meta">${formatSize(m.size)} · ${new Date(m.created_at).toLocaleString("ko-KR")}</div>
         <div class="actions">
+          <a class="btn btn-sm ghost" href="/edit?id=${m.id}">수정</a>
           <button type="button" class="btn-sm danger delete-btn" data-id="${m.id}">삭제</button>
         </div>
       </div>

@@ -9,12 +9,12 @@ import logging
 import os
 import uuid
 from datetime import datetime, timezone
+from typing import Optional
 
 import boto3
 from botocore.exceptions import ClientError
 from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, Response
 
@@ -74,6 +74,7 @@ def to_response(item: dict) -> dict:
         "content_type": item.get("content_type"),
         "size": int(item.get("size", 0)),
         "created_at": item.get("created_at"),
+        "updated_at": item.get("updated_at"),
         "video_url": presigned_url(item["s3_key"]),
     }
 
@@ -87,6 +88,11 @@ def upload_page():
 @app.get("/list", include_in_schema=False)
 def list_page():
     return FileResponse(os.path.join(BASE_DIR, "static", "list.html"))
+
+
+@app.get("/edit", include_in_schema=False)
+def edit_page():
+    return FileResponse(os.path.join(BASE_DIR, "static", "edit.html"))
 
 
 # ── API ───────────────────────────────────────────────────────
@@ -185,3 +191,75 @@ def delete_movie(movie_id: int):
         logger.warning("S3 삭제 실패 (id=%s, key=%s): %s", movie_id, s3_key, e)
 
     return Response(status_code=204)
+
+
+@app.put("/api/videos/{movie_id}")
+def update_movie(
+    movie_id: int,
+    movie_name: str = Form(..., min_length=1, max_length=100),
+    genre: str = Form(..., min_length=1, max_length=50),
+    video: Optional[UploadFile] = File(None),
+):
+    # 0) 기존 항목 확인
+    old = movie_table.get_item(Key={"id": movie_id}).get("Item")
+    if not old:
+        raise HTTPException(404, "영상을 찾을 수 없습니다.")
+
+    now = datetime.now(timezone.utc).isoformat()
+    update_expr = "SET movie_name = :n, genre = :g, updated_at = :u"
+    values = {":n": movie_name.strip(), ":g": genre.strip(), ":u": now}
+    names = {}
+    new_key = None
+
+    # 1) 새 영상이 있으면 S3에 먼저 올린다 (파일을 고르지 않았으면 기존 영상 유지)
+    if video is not None and video.filename:
+        if video.content_type not in ALLOWED_TYPES:
+            raise HTTPException(400, f"지원하지 않는 영상 형식입니다: {video.content_type}")
+        video.file.seek(0, os.SEEK_END)
+        size = video.file.tell()
+        video.file.seek(0)
+        if size == 0:
+            raise HTTPException(400, "빈 파일입니다.")
+        if size > MAX_UPLOAD_MB * 1024 * 1024:
+            raise HTTPException(413, f"파일은 최대 {MAX_UPLOAD_MB}MB까지 업로드할 수 있습니다.")
+
+        ext = os.path.splitext(video.filename)[1].lower() or ".mp4"
+        new_key = f"movies/{movie_id}/{uuid.uuid4().hex}{ext}"
+        try:
+            s3.upload_fileobj(
+                video.file, S3_BUCKET, new_key,
+                ExtraArgs={"ContentType": video.content_type},
+            )
+        except ClientError as e:
+            raise HTTPException(500, f"S3 업로드 실패: {e}")
+
+        # size는 DynamoDB 예약어라서 #sz 라는 별칭으로 지정해야 한다
+        update_expr += ", s3_key = :k, file_name = :f, content_type = :c, #sz = :s"
+        values.update({":k": new_key, ":f": video.filename, ":c": video.content_type, ":s": size})
+        names["#sz"] = "size"
+
+    # 2) DynamoDB 갱신 (그사이 삭제됐으면 실패 → 404)
+    try:
+        res = movie_table.update_item(
+            Key={"id": movie_id},
+            UpdateExpression=update_expr,
+            ExpressionAttributeValues=values,
+            **({"ExpressionAttributeNames": names} if names else {}),
+            ConditionExpression="attribute_exists(id)",
+            ReturnValues="ALL_NEW",
+        )
+    except ClientError as e:
+        if new_key:
+            s3.delete_object(Bucket=S3_BUCKET, Key=new_key)  # 롤백: 방금 올린 새 영상 삭제
+        if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
+            raise HTTPException(404, "영상을 찾을 수 없습니다.")
+        raise HTTPException(500, f"DB 수정 실패: {e}")
+
+    # 3) 영상을 교체했다면 기존 영상 삭제 (실패해도 로그만 남김)
+    if new_key:
+        try:
+            s3.delete_object(Bucket=S3_BUCKET, Key=old["s3_key"])
+        except ClientError as e:
+            logger.warning("기존 영상 삭제 실패 (id=%s, key=%s): %s", movie_id, old["s3_key"], e)
+
+    return to_response(res["Attributes"])

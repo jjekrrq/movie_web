@@ -56,3 +56,7 @@ button.ghost, .btn.ghost { background: transparent; border-color: #2d313a; color
 button.danger { background: transparent; border-color: #5a2328; color: #f87171; }
 button.danger:hover { background: #2a1316; }
 .hidden { display: none !important; }
+.current { display: grid; gap: 8px; }
+.current-label { font-size: 13px; color: #a9adb6; }
+.current video { width: 100%; max-height: 260px; border-radius: 8px; background: #000; }
+.hint { font-size: 12px; color: #6b7080; }
