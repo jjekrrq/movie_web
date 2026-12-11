@@ -66,6 +66,7 @@ data:
 
         client_max_body_size 550M;
         client_body_timeout 300s;
+        server_tokens off;
 
         location / {
             proxy_pass http://movie-app:8000;
