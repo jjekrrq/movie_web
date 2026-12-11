@@ -160,7 +160,7 @@ def get_movie(movie_id: int):
         raise HTTPException(404, "영상을 찾을 수 없습니다.")
     return to_response(item)
 
-    @app.delete("/api/videos/{movie_id}", status_code=204)
+@app.delete("/api/videos/{movie_id}", status_code=204)
 def delete_movie(movie_id: int):
     # 1) DynamoDB 항목 삭제 (없는 id면 404)
     #    ConditionExpression: 항목이 있을 때만 삭제 → 동시에 두 번 삭제해도 안전
