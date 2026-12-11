@@ -51,5 +51,8 @@ button.ghost, .btn.ghost { background: transparent; border-color: #2d313a; color
 .movie .name { font-weight: 600; margin-bottom: 4px; }
 .tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 99px; background: #2a1316; color: #ff6b73; }
 .empty { color: #6b7080; font-size: 14px; }
-
+.movie .actions { display: flex; gap: 6px; margin-top: 10px; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+button.danger { background: transparent; border-color: #5a2328; color: #f87171; }
+button.danger:hover { background: #2a1316; }
 .hidden { display: none !important; }

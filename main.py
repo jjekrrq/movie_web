@@ -5,6 +5,7 @@
 - 메타데이터(id, movie_name, genre, s3_key 등) → DynamoDB
 - id auto increment  → DynamoDB 카운터 테이블의 원자적 증가(ADD)로 구현
 """
+import logging
 import os
 import uuid
 from datetime import datetime, timezone
@@ -15,6 +16,7 @@ from dotenv import load_dotenv
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from fastapi.responses import FileResponse, Response
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 
@@ -37,6 +39,7 @@ s3 = boto3.client("s3", region_name=AWS_REGION)
 movie_table = dynamodb.Table(MOVIE_TABLE)
 counter_table = dynamodb.Table(COUNTER_TABLE)
 
+logger = logging.getLogger("uvicorn.error")
 app = FastAPI(title="Movie Upload Service")
 app.mount("/static", StaticFiles(directory=os.path.join(BASE_DIR, "static")), name="static")
 
@@ -137,7 +140,6 @@ def create_movie(
 
     return to_response(item)
 
-
 @app.get("/api/videos")
 def list_movies():
     items, kwargs = [], {}
@@ -150,7 +152,6 @@ def list_movies():
     items.sort(key=lambda x: x["id"], reverse=True)  # 최신순
     return [to_response(i) for i in items]
 
-
 @app.get("/api/videos/{movie_id}")
 def get_movie(movie_id: int):
     res = movie_table.get_item(Key={"id": movie_id})
@@ -158,3 +159,29 @@ def get_movie(movie_id: int):
     if not item:
         raise HTTPException(404, "영상을 찾을 수 없습니다.")
     return to_response(item)
+
+    @app.delete("/api/videos/{movie_id}", status_code=204)
+def delete_movie(movie_id: int):
+    # 1) DynamoDB 항목 삭제 (없는 id면 404)
+    #    ConditionExpression: 항목이 있을 때만 삭제 → 동시에 두 번 삭제해도 안전
+    #    ReturnValues="ALL_OLD": 지운 항목을 돌려받아 s3_key를 알아냄
+    try:
+        res = movie_table.delete_item(
+            Key={"id": movie_id},
+            ConditionExpression="attribute_exists(id)",
+            ReturnValues="ALL_OLD",
+        )
+    except ClientError as e:
+        if e.response["Error"]["Code"] == "ConditionalCheckFailedException":
+            raise HTTPException(404, "영상을 찾을 수 없습니다.")
+        raise HTTPException(500, f"DB 삭제 실패: {e}")
+
+    # 2) S3 영상 삭제
+    #    DB에서 이미 지워져 목록에는 안 보이므로, S3 삭제가 실패해도 사용자에게는 성공으로 응답하고 로그만 남긴다.
+    s3_key = res["Attributes"]["s3_key"]
+    try:
+        s3.delete_object(Bucket=S3_BUCKET, Key=s3_key)
+    except ClientError as e:
+        logger.warning("S3 삭제 실패 (id=%s, key=%s): %s", movie_id, s3_key, e)
+
+    return Response(status_code=204)

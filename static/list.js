@@ -12,12 +12,15 @@ const formatSize = (bytes) =>
 
 function movieCard(m) {
   return `
-    <div class="movie">
+    <div class="movie" data-id="${m.id}">
       <video src="${m.video_url}" controls preload="metadata"></video>
       <div class="info">
         <div class="name">#${m.id} ${escapeHtml(m.movie_name)}</div>
         <span class="tag">${escapeHtml(m.genre)}</span>
         <div class="meta">${formatSize(m.size)} · ${new Date(m.created_at).toLocaleString("ko-KR")}</div>
+        <div class="actions">
+          <button type="button" class="btn-sm danger delete-btn" data-id="${m.id}">삭제</button>
+        </div>
       </div>
     </div>`;
 }
@@ -25,6 +28,31 @@ function movieCard(m) {
 function showMessage(text) {
   list.innerHTML = `<p class="empty">${text}</p>`;
 }
+
+// ── DELETE /api/videos/{id} : 삭제 ──────────────────────────
+async function deleteMovie(id, button) {
+  if (!confirm(`id ${id} 영상을 삭제할까요? 되돌릴 수 없습니다.`)) return;
+
+  button.disabled = true;
+  try {
+    const res = await fetch(`/api/videos/${encodeURIComponent(id)}`, { method: "DELETE" });
+    if (res.status === 204 || res.status === 404) {
+      // 404 = 이미 삭제된 영상이므로 화면에서도 지운다.
+      list.querySelector(`.movie[data-id="${id}"]`)?.remove();
+      if (!list.querySelector(".movie")) showMessage("표시할 영상이 없습니다.");
+    } else {
+      throw new Error();
+    }
+  } catch {
+    alert("삭제에 실패했습니다.");
+    button.disabled = false;
+  }
+}
+
+list.addEventListener("click", (e) => {
+  const btn = e.target.closest(".delete-btn");
+  if (btn) deleteMovie(btn.dataset.id, btn);
+});
 
 // ── GET /api/videos : 전체 목록 ────────────────────────────
 async function loadAll() {
