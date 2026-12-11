@@ -1,0 +1,20 @@
+nohup: ignoring input
+/home/chang/.local/lib/python3.9/site-packages/boto3/compat.py:89: PythonDeprecationWarning: Boto3 will no longer support Python 3.9 starting April 29, 2026. To continue receiving service updates, bug fixes, and security updates please upgrade to Python 3.10 or later. More information can be found here: https://aws.amazon.com/blogs/developer/python-support-policy-updates-for-aws-sdks-and-tools/
+  warnings.warn(warning, PythonDeprecationWarning)
+INFO:     Started server process [17408]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     175.209.15.244:53828 - "GET / HTTP/1.1" 200 OK
+INFO:     175.209.15.244:53828 - "GET /static/style.css HTTP/1.1" 200 OK
+INFO:     175.209.15.244:53828 - "GET /static/upload.js HTTP/1.1" 200 OK
+INFO:     175.209.15.244:53828 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     175.209.15.244:64973 - "POST /api/videos HTTP/1.1" 201 Created
+INFO:     175.209.15.244:64973 - "GET /list HTTP/1.1" 200 OK
+INFO:     175.209.15.244:64973 - "GET /static/list.js HTTP/1.1" 200 OK
+INFO:     175.209.15.244:64973 - "GET /api/videos HTTP/1.1" 200 OK
+INFO:     175.209.15.244:57300 - "GET /favicon.ico HTTP/1.1" 404 Not Found
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [17408]

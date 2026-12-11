@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>영상 조회</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <h1>🎬 영상 조회</h1>
+    <a class="btn ghost" href="/">업로드하러 가기</a>
+  </header>
+
+  <main>
+    <!-- id로 조회: GET /api/videos/{id} -->
+    <form class="search" id="search-form">
+      <input type="number" id="movie-id" min="1" placeholder="영화 id 입력" required />
+      <button type="submit">조회</button>
+      <button type="button" class="ghost" id="all-btn">전체 보기</button>
+    </form>
+
+    <!-- 전체 목록: GET /api/videos (페이지 진입 시 자동 호출) -->
+    <section>
+      <h2 id="list-title">전체 영화</h2>
+      <div class="grid" id="movie-list"></div>
+    </section>
+  </main>
+
+  <script src="/static/list.js"></script>
+</body>
+</html>

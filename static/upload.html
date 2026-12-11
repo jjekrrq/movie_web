@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>영상 업로드</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header>
+    <h1>🎬 영상 업로드</h1>
+  </header>
+
+  <main>
+    <section class="card">
+      <form id="upload-form">
+        <label>영화 이름
+          <input type="text" name="movie_name" maxlength="100" required />
+        </label>
+        <label>장르
+          <select name="genre" required>
+            <option value="">선택하세요</option>
+            <option>액션</option>
+            <option>코미디</option>
+            <option>드라마</option>
+            <option>로맨스</option>
+            <option>공포</option>
+            <option>SF</option>
+            <option>애니메이션</option>
+            <option>다큐멘터리</option>
+          </select>
+        </label>
+        <label>영상 파일
+          <input type="file" name="video" accept="video/*" required />
+        </label>
+
+        <div class="progress hidden" id="progress"><div id="progress-bar"></div></div>
+
+        <div class="btn-row">
+          <!-- POST /api/videos 만 호출 -->
+          <button type="submit" id="upload-btn">업로드</button>
+          <!-- 조회 페이지로 이동 -->
+          <a class="btn ghost" href="/list">조회하러 가기</a>
+        </div>
+
+        <p class="msg" id="msg"></p>
+      </form>
+    </section>
+  </main>
+
+  <script src="/static/upload.js"></script>
+</body>
+</html>
