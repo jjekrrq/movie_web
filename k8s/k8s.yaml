@@ -28,7 +28,7 @@ spec:
     spec:
       containers:
         - name: movie-app
-          image: jjekrrq/movie-app:60ce5b59fd0fa14715cf50c135fd278ca652f2df
+          image: jjekrrq/movie-app:c265b840813235e3cc71fe205ea06aa7856790ad
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8000
