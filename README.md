@@ -14,6 +14,8 @@ Browser ──presigned URL──▶ S3 (영상 직접 재생)
 git push ──▶ GitHub Actions ──▶ Docker Hub
                  └─ k8s/k8s.yaml 이미지 태그 커밋 ──▶ Argo CD 감지 ──▶ k3s 자동 배포
 ```
+<img width="3144" height="2420" alt="image" src="https://github.com/user-attachments/assets/e8fcdf4c-4b4d-4182-8117-4d6a17fcdedb" />
+
 
 ## 기술 스택
 
@@ -65,3 +67,10 @@ cp .env.example .env        # 버킷 이름 등 설정
 python create_tables.py
 uvicorn main:app --reload   # http://localhost:8000
 ```
+## ArgoCD
+<img width="620" height="642" alt="image" src="https://github.com/user-attachments/assets/f2006706-8c33-4176-a0cd-0ffc58e2485e" />
+<img width="620" height="642" alt="image" src="https://github.com/user-attachments/assets/3f0745d0-e718-4aea-8ff3-248c39f9001c" />
+<img width="1627" height="784" alt="image" src="https://github.com/user-attachments/assets/628296a7-4ab6-4053-af10-fc4b6adb50fd" />
+
+
+
