@@ -125,7 +125,8 @@ def create_movie(
             ExtraArgs={"ContentType": video.content_type},
         )
     except ClientError as e:
-        raise HTTPException(500, f"S3 업로드 실패: {e}")
+        logger.exception("S3 업로드 실패 (id=%s, key=%s)", movie_id, s3_key)
+        raise HTTPException(500, "영상 업로드에 실패했습니다. 잠시 후 다시 시도해 주세요.")
 
     # 2) DynamoDB 메타데이터 저장
     item = {

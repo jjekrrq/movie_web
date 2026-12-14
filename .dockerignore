@@ -12,3 +12,7 @@ create_tables.py
 Dockerfile
 .dockerignore
 .gitignore
+tests/
+requirements-dev.txt
+.pytest_cache/
+README.md
